@@ -116,10 +116,6 @@ uv run python examples/ci-scan.py https://your-target.com
 
 Interactive API docs: `[BURP_REST_API_BASE]/[API_KEY]`
 
-## Roadmap
-
-See [.docs/ROADMAP.md](.docs/ROADMAP.md). All phases complete.
-
 ## License
 
 MIT
