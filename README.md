@@ -95,11 +95,9 @@ Or with `python` directly:
 **Security knowledge:**
 > "What security issues does Burp know about?"
 
-## CI/CD Integration
+## Command-line usage
 
-See [.github/workflows/burp-scan.yml](.github/workflows/burp-scan.yml) for a GitHub Actions example. Add `BURP_REST_API_BASE` and `BURP_REST_API_KEY` as repository secrets.
-
-Command-line examples:
+Run scans from scripts or the terminal:
 ```bash
 uv run python examples/ci-scan.py https://your-target.com
 # or
