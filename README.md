@@ -39,7 +39,32 @@ BURP_REST_API_KEY=your-api-key-here
 BURP_REST_API_VERSION=v0.1
 ```
 
+## Transport modes
+
+The server supports three transports, selected with `--transport`:
+
+| Flag | Transport | Use case |
+|------|-----------|----------|
+| `--transport stdio` | stdio (default) | Local MCP clients (Cursor, Claude Desktop) |
+| `--transport sse` | Server-Sent Events | HTTP clients using the legacy SSE protocol |
+| `--transport http` | Streamable HTTP | HTTP clients using the modern MCP HTTP protocol |
+
+For `sse` and `http`, bind address and port are configurable:
+
+```bash
+# Default: localhost only, port 8000
+uv run python main.py --transport http
+
+# Expose on all interfaces, custom port
+uv run python main.py --transport http --host 0.0.0.0 --port 9000
+
+# SSE transport
+uv run python main.py --transport sse --host 127.0.0.1 --port 8000
+```
+
 ## Cursor MCP Configuration
+
+### stdio (local process)
 
 Add to your Cursor MCP config (e.g. `~/.cursor/mcp.json` or project `.cursor/mcp.json`):
 
@@ -55,14 +80,19 @@ Add to your Cursor MCP config (e.g. `~/.cursor/mcp.json` or project `.cursor/mcp
 }
 ```
 
-Or with `python` directly:
+### HTTP (remote/shared server)
+
+Start the server with HTTP transport, then point your MCP client at it:
+
+```bash
+uv run python main.py --transport http --host 0.0.0.0 --port 8000
+```
 
 ```json
 {
   "mcpServers": {
     "burp-suite": {
-      "command": "python",
-      "args": ["/path/to/burp-mcp/main.py"]
+      "url": "http://localhost:8000/mcp"
     }
   }
 }

@@ -3,6 +3,7 @@
 Burp Suite MCP Server — Exposes Burp REST API as MCP tools for AI assistants.
 """
 
+import argparse
 import asyncio
 import logging
 import os
@@ -338,13 +339,47 @@ async def wait_for_scan_completion(
     )
 
 
+def _parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="Burp Suite MCP Server",
+        formatter_class=argparse.ArgumentDefaultsHelpFormatter,
+    )
+    parser.add_argument(
+        "--transport",
+        choices=["stdio", "sse", "http"],
+        default="stdio",
+        help="Transport to use: stdio (default), sse (Server-Sent Events), or http (streamable HTTP)",
+    )
+    parser.add_argument(
+        "--host",
+        default="127.0.0.1",
+        help="Host to bind to when using sse or http transport",
+    )
+    parser.add_argument(
+        "--port",
+        type=int,
+        default=8000,
+        help="Port to listen on when using sse or http transport",
+    )
+    return parser.parse_args()
+
+
 def _run_mcp_server() -> None:
     """Run the MCP server. Validates config and exits with clear message if invalid."""
     err = _validate_config()
     if err:
         print(err, file=sys.stderr)
         sys.exit(1)
-    mcp.run(transport="stdio")
+
+    args = _parse_args()
+    transport = "streamable-http" if args.transport == "http" else args.transport
+
+    kwargs: dict = {}
+    if transport in ("sse", "streamable-http"):
+        kwargs["host"] = args.host
+        kwargs["port"] = args.port
+
+    mcp.run(transport=transport, **kwargs)
 
 
 if __name__ == "__main__":
